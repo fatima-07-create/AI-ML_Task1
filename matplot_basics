@@ -1,0 +1,154 @@
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+
+x = np.linspace(0, 10, 50)
+y = np.sin(x)
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.plot(x, y, color="tab:blue", marker="o", markersize=4, linestyle="-", label="sin(x)")
+ax.set_title("OOP Interface Demo")
+ax.set_xlabel("x")
+ax.set_ylabel("y")
+ax.set_xlim(0, 10)
+ax.set_ylim(-1.3, 1.3)
+ax.grid(True, linestyle="--", alpha=0.5)
+ax.legend()
+
+fig.tight_layout()
+plt.savefig("01_basics_oop.png", dpi=150, bbox_inches="tight")
+plt.show()
+plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# 2. Core Plot Types & 3. Customization / Styling
+# ---------------------------------------------------------------------------
+rng = np.random.default_rng(42)
+
+categories = ["Mon", "Tue", "Wed", "Thu", "Fri"]
+sales = [120, 150, 110, 180, 210]
+scores_a = rng.normal(75, 10, 200)
+scores_b = rng.normal(82, 8, 200)
+scatter_x = rng.normal(50, 12, 60)
+scatter_y = scatter_x * 1.4 + rng.normal(0, 10, 60)
+shares = [40, 25, 20, 15]
+labels = ["Search", "Social", "Email", "Direct"]
+
+fig, axes = plt.subplots(2, 3, figsize=(14, 8))
+
+# Line plot
+axes[0, 0].plot(categories, sales, color="#1f77b4", marker="s", linestyle="-", label="Revenue")
+axes[0, 0].set_title("Line Plot")
+axes[0, 0].set_ylabel("USD ($)")
+axes[0, 0].set_ylim(0, 250)
+axes[0, 0].grid(True, alpha=0.4)
+axes[0, 0].legend()
+
+# Vertical bar chart
+axes[0, 1].bar(categories, sales, color="teal", width=0.6)
+axes[0, 1].set_title("Bar Chart")
+axes[0, 1].set_ylabel("Units")
+axes[0, 1].set_ylim(0, 250)
+
+# Horizontal bar chart
+axes[0, 2].barh(categories, sales, color="coral")
+axes[0, 2].set_title("Horizontal Bar Chart")
+axes[0, 2].set_xlabel("Units")
+axes[0, 2].set_xlim(0, 250)
+
+# Scatter plot
+axes[1, 0].scatter(scatter_x, scatter_y, color="purple", alpha=0.7, edgecolors="white")
+axes[1, 0].set_title("Scatter Plot")
+axes[1, 0].set_xlabel("Study Hours")
+axes[1, 0].set_ylabel("Exam Score")
+axes[1, 0].grid(True, linestyle=":", alpha=0.5)
+
+# Histogram
+axes[1, 1].hist(scores_a, bins=15, alpha=0.7, color="steelblue", label="Group A")
+axes[1, 1].hist(scores_b, bins=15, alpha=0.6, color="orange", label="Group B")
+axes[1, 1].set_title("Histogram")
+axes[1, 1].set_xlabel("Score")
+axes[1, 1].set_ylabel("Count")
+axes[1, 1].legend()
+
+# Box plot + Pie chart sharing the last slot (or pie in a separate quick figure)
+axes[1, 2].boxplot([scores_a, scores_b], tick_labels=["Group A", "Group B"])
+axes[1, 2].set_title("Box Plot")
+axes[1, 2].set_ylabel("Score")
+
+fig.suptitle("Core Plot Types & Styling", fontsize=14, fontweight="bold")
+fig.tight_layout()
+plt.savefig("02_core_plots.png", dpi=150, bbox_inches="tight")
+plt.show()
+plt.close(fig)
+
+# Pie chart on its own figure
+fig, ax = plt.subplots(figsize=(5, 5))
+ax.pie(shares, labels=labels, autopct="%1.1f%%", startangle=90)
+ax.set_title("Traffic Sources (Pie Chart)")
+fig.tight_layout()
+plt.savefig("03_pie_chart.png", dpi=150, bbox_inches="tight")
+plt.show()
+plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# 4. Subplots & Layouts (Shared Axes + tight_layout)
+# ---------------------------------------------------------------------------
+days = np.arange(1, 31)
+temp_city_a = 20 + 5 * np.sin(days / 5) + rng.normal(0, 1, size=days.size)
+temp_city_b = 25 + 4 * np.cos(days / 6) + rng.normal(0, 1, size=days.size)
+
+fig, (ax_top, ax_bot) = plt.subplots(2, 1, figsize=(8, 5), sharex=True, sharey=True)
+ax_top.plot(days, temp_city_a, color="tab:red", marker=".", linestyle="--")
+ax_top.set_title("City A Temperature")
+ax_top.grid(True, alpha=0.4)
+
+ax_bot.plot(days, temp_city_b, color="tab:green", marker=".", linestyle="-.")
+ax_bot.set_title("City B Temperature")
+ax_bot.set_xlabel("Day of Month")
+ax_bot.grid(True, alpha=0.4)
+
+fig.text(0.01, 0.5, "Temperature (°C)", va="center", rotation="vertical")
+fig.tight_layout(rect=[0.03, 0, 1, 1])
+plt.savefig("04_shared_axes.png", dpi=150, bbox_inches="tight")
+plt.show()
+plt.close(fig)
+
+
+# ---------------------------------------------------------------------------
+# 5. Practical Data Visualization (Pandas DataFrame & NumPy)
+# ---------------------------------------------------------------------------
+df = pd.DataFrame({
+    "day": pd.date_range("2026-01-01", periods=50, freq="D"),
+    "latency_ms": np.append(rng.normal(120, 15, 47), [340, 390, 410]),  # outliers
+    "region": rng.choice(["North", "South", "East"], size=50),
+})
+
+fig, axes = plt.subplots(1, 3, figsize=(14, 4))
+
+# Trend over time
+axes[0].plot(df["day"], df["latency_ms"], color="tab:blue", linewidth=1.5)
+axes[0].set_title("Latency Trend")
+axes[0].set_ylabel("ms")
+axes[0].tick_params(axis="x", rotation=30)
+
+# Distribution
+axes[1].hist(df["latency_ms"].to_numpy(), bins=12, color="slateblue", edgecolor="white")
+axes[1].set_title("Latency Distribution")
+axes[1].set_xlabel("ms")
+
+# Outliers by group
+grouped = [group["latency_ms"].to_numpy() for _, group in df.groupby("region")]
+group_names = list(df.groupby("region").groups.keys())
+axes[2].boxplot(grouped, tick_labels=group_names)
+axes[2].set_title("Outliers by Region")
+axes[2].set_ylabel("ms")
+
+fig.tight_layout()
+plt.savefig("05_dataframe_inspection.png", dpi=150, bbox_inches="tight")
+plt.show()
+plt.close(fig)
